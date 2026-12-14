@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBiz | Business Management</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0b1020;color:#edf2fb;font-family:'DM Sans',sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#0e1629;border-right:1px solid #202c42;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.logo{font:700 23px 'Space Grotesk';padding:0 10px 30px;color:#fff}
+.logo span{color:#9585ff}
+.logo small{display:block;font:9px 'DM Sans';letter-spacing:2px;color:#8290a8}
+.nav-label{font-size:9px;color:#71809a;letter-spacing:2px;margin:20px 10px 10px}
+.nav button{width:100%;border:0;background:none;color:#94a3b8;text-align:left;padding:12px;border-radius:9px;margin:3px 0;font-size:13px;transition:.2s}
+.nav button:hover,.nav button.active{background:#242849;color:#b9adff}
+.nav button span{margin-right:12px}
+.profile{margin-top:auto;border-top:1px solid #202c42;padding:18px 8px;color:#dbe4f4;font-size:12px}
+.profile small{display:block;color:#8290a8;margin-top:5px}
+main{flex:1;min-width:0}
+.topbar{height:70px;border-bottom:1px solid #202c42;display:flex;align-items:center;justify-content:space-between;padding:0 35px}
+.topbar span{color:#8290a8;font-size:12px}
+.topbar b{color:#fff}
+.avatar{background:#34436b;padding:10px;border-radius:50%;color:#fff}
+.content{padding:35px;max-width:1500px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.eyebrow{font-size:9px;letter-spacing:2px;color:#9688ff;margin-bottom:9px}
+h1{font:600 27px 'Space Grotesk'}
+.heading p{font-size:12px;color:#8290a8;margin-top:8px}
+.primary{border:0;background:linear-gradient(120deg,#8979f6,#626de7);color:white;padding:11px 16px;border-radius:9px;font-weight:700;font-size:11px;transition:.2s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.card{background:#121c30;border:1px solid #202c42;border-radius:14px;padding:19px;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:#514b88}
+.stat-label{font-size:11px;color:#9ba9bf;display:flex;justify-content:space-between}
+.stat-icon{color:#a99cff;background:#29254d;padding:8px;border-radius:8px}
+.stat-value{font:600 27px 'Space Grotesk';margin:15px 0 8px}
+.growth{font-size:10px;color:#43d3a5}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:17px;margin-bottom:18px}
+.card h3{font:600 14px 'Space Grotesk'}
+.card .description{font-size:10px;color:#8290a8;margin-top:6px}
+.chart{height:230px;margin-top:20px}
+.legend{font-size:10px;color:#8290a8;margin-top:12px}
+.table-card{margin-top:18px}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.table-scroll{overflow-x:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:9px;letter-spacing:1px;color:#71809a;padding:12px;border-bottom:1px solid #263249}
+td{padding:14px 12px;font-size:11px;color:#bac6d9;border-bottom:1px solid #202c42}
+.badge{padding:5px 9px;border-radius:20px;background:#173e38;color:#59dcb4;font-size:9px}
+.badge.pending{background:#493a25;color:#f0bd75}
+.badge.cancelled{background:#472b35;color:#f08da0}
+.pages{display:none;animation:appear .35s}
+.pages.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+input,select{background:#0e1728;border:1px solid #293750;color:white;padding:10px;border-radius:8px;outline:none;font-size:11px}
+input:focus,select:focus{border-color:#8979f6}
+.search{width:250px;max-width:100%}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.action{background:#1c2940;border:1px solid #35425a;color:#c5cfe0;border-radius:6px;padding:6px 9px;font-size:9px;margin-right:4px}
+.action.delete{color:#ff91a3}
+.form-modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:15px;z-index:10}
+.form-modal.show{display:grid}
+.modal{background:#141e32;border:1px solid #35425a;border-radius:15px;width:min(420px,100%);padding:24px;animation:appear .2s}
+.modal h2{font:600 20px 'Space Grotesk';margin-bottom:20px}
+.modal form{display:grid;gap:12px}
+.modal input,.modal select{width:100%}
+.modal label{font-size:11px;color:#aebbd0;display:grid;gap:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:10px}
+.secondary{background:#202c42;border:1px solid #35425a;color:white;padding:10px 14px;border-radius:8px}
+.footer{padding:18px 35px;border-top:1px solid #202c42;color:#64728a;font-size:10px;display:flex;justify-content:space-between}
+.menu{display:none;background:none;border:0;color:white;font-size:22px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+.sidebar{position:fixed;z-index:5;left:-250px;top:0;bottom:0;transition:.25s;box-shadow:10px 0 40px #0008}
+.sidebar.open{left:0}
+.menu{display:block}
+.topbar{padding:0 15px;height:60px}
+.content{padding:23px 14px}
+.heading{align-items:flex-start;flex-direction:column}
+.heading h1{font-size:23px}
+.heading .primary{width:100%}
+.stats{gap:9px}
+.card{padding:13px}
+.stat-value{font-size:22px}
+.stat-label{font-size:10px}
+.footer{padding:15px;gap:8px;flex-direction:column}
+.toolbar{align-items:flex-start;flex-direction:column}
+.search{width:100%}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+<div class="logo">smart<span>biz</span><small>BUSINESS SUITE</small></div>
+<div class="nav">
+<p class="nav-label">MAIN MENU</p>
+<button class="active" onclick="showPage('dashboard',this)">◫ Dashboard</button>
+<button onclick="showPage('customers',this)">♙ Customers</button>
+<button onclick="showPage('products',this)">▣ Products</button>
+<button onclick="showPage('orders',this)">⇄ Orders</button>
+<button onclick="showPage('analytics',this)">▥ Analytics</button>
+<p class="nav-label">PREFERENCES</p>
+<button onclick="showPage('settings',this)">⚙ Settings</button>
+</div>
+<div class="profile">● &nbsp; Admin Demo<small>Administrator</small></div>
+</aside>
+
+<main>
+<header class="topbar">
+<div><button class="menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><span>Workspace / <b id="breadcrumb">Dashboard</b></span></div>
+<div><span id="date"></span> &nbsp; <span class="avatar">AD</span></div>
+</header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="pages active">
+<div class="heading">
+<div><div class="eyebrow">BUSINESS OVERVIEW</div><h1>Good day, Admin ✦</h1><p>Here's what's happening with your business today.</p></div>
+<button class="primary" onclick="openModal('customer')">＋ Quick Add</button>
+</div>
+
+<div class="stats">
+<div class="card"><div class="stat-label">Total Revenue <span class="stat-icon">$</span></div><div class="stat-value" id="revenue">$24,580</div><div class="growth">↗ 12.8% vs last month</div></div>
+<div class="card"><div class="stat-label">Total Orders <span class="stat-icon">⇄</span></div><div class="stat-value" id="totalOrders">384</div><div class="growth">↗ 8.2% vs last month</div></div>
+<div class="card"><div class="stat-label">Customers <span class="stat-icon">♙</span></div><div class="stat-value" id="totalCustomers">1,248</div><div class="growth">↗ 6.4% vs last month</div></div>
+<div class="card"><div class="stat-label">Products <span class="stat-icon">▣</span></div><div class="stat-value" id="totalProducts">86</div><div class="growth">Inventory overview</div></div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>Revenue Overview</h3><p class="description">Monthly business performance</p>
+<div class="chart"><canvas id="revenueChart"></canvas></div>
+</div>
+<div class="card">
+<h3>Sales by Channel</h3><p class="description">Order source distribution</p>
+<div class="chart"><canvas id="salesChart"></canvas></div>
+<div class="legend">● Website &nbsp; ● Direct &nbsp; ● Social media</div>
+</div>
+</div>
+
+<div class="card table-card">
+<div class="table-head"><div><h3>Recent Orders</h3><p class="description">Latest business transactions</p></div><button class="action" onclick="showPage('orders',document.querySelectorAll('.nav button')[3])">View all →</button></div>
+<div class="table-scroll"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+</div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="pages">
+<div class="heading"><div><div class="eyebrow">MANAGEMENT</div><h1>Customers</h1><p>Manage your customer directory.</p></div><button class="primary" onclick="openModal('customer')">＋ Add Customer</button></div>
+<div class="card">
+<div class="toolbar"><h3>Customer Records</h3><input class="search" placeholder="Search customers..." oninput="renderCustomers(this.value)"></div>
+<div class="table-scroll"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody id="customerTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="pages">
+<div class="heading"><div><div class="eyebrow">INVENTORY</div><h1>Products</h1><p>Manage your product catalogue and stock.</p></div><button class="primary" onclick="openModal('product')">＋ Add Product</button></div>
+<div class="card">
+<div class="toolbar"><h3>Product Inventory</h3><input class="search" placeholder="Search products..." oninput="renderProducts(this.value)"></div>
+<div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>ACTION</th></tr></thead><tbody id="productTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- ORDERS -->
+<section id="orders" class="pages">
+<div class="heading"><div><div class="eyebrow">SALES</div><h1>Orders</h1><p>Track and manage customer orders.</p></div><button class="primary" onclick="openModal('order')">＋ Create Order</button></div>
+<div class="card">
+<div class="toolbar"><h3>Order Records</h3><input class="search" placeholder="Search orders..." oninput="renderOrders(this.value)"></div>
+<div class="table-scroll"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="orderTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- ANALYTICS -->
+<section id="analytics" class="pages">
+<div class="heading"><div><div class="eyebrow">REPORTING</div><h1>Analytics</h1><p>Explore your business performance.</p></div></div>
+<div class="card"><h3>Monthly Revenue</h3><p class="description">Illustrative reporting data</p><div class="chart"><canvas id="analyticsChart"></canvas></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="pages">
+<div class="heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Manage your business details.</p></div></div>
+<div class="card" style="max-width:550px">
+<form id="settingsForm" style="display:grid;gap:15px">
+<label>Business Name<input id="businessName" value="Demo Company" required></label>
+<label>Admin Name<input id="adminName" value="Admin Demo" required></label>
+<label>Email<input id="businessEmail" type="email" value="hello@example.com" required></label>
+<button class="primary" type="submit">Save Settings</button>
+</form>
+</div>
+</section>
+
+</div>
+<footer class="footer"><span>© 2026 SmartBiz | OJT Demo Project</span><span>HTML • CSS • JavaScript</span></footer>
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="form-modal" id="modal">
+<div class="modal">
+<h2 id="modalTitle">Add Record</h2>
+<form id="recordForm"></form>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="smartbiz_single_page_v1";
+const initial={
+customers:[
+{id:1,name:"Olivia Rhye",email:"olivia@example.com",phone:"+1 555 0101",joined:"2026-11-28"},
+{id:2,name:"Phoenix Baker",email:"phoenix@example.com",phone:"+1 555 0102",joined:"2026-11-25"},
+{id:3,name:"Lana Steiner",email:"lana@example.com",phone:"+1 555 0103",joined:"2026-11-21"}
+],
+products:[
+{id:101,name:"Wireless Headphones",category:"Electronics",price:89,stock:42},
+{id:102,name:"Office Chair",category:"Furniture",price:159,stock:18},
+{id:103,name:"USB-C Hub",category:"Accessories",price:39,stock:75}
+],
+orders:[
+{id:2401,customer:"Olivia Rhye",date:"2026-12-12",amount:248,status:"Paid"},
+{id:2402,customer:"Phoenix Baker",date:"2026-12-11",amount:159,status:"Pending"},
+{id:2403,customer:"Lana Steiner",date:"2026-12-10",amount:89,status:"Completed"}
+]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch{data=initial}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function money(n){return "$"+Number(n).toLocaleString("en-US")}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showPage(id,button){
+ document.querySelectorAll(".pages").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ $("breadcrumb").textContent=id.charAt(0).toUpperCase()+id.slice(1);
+ $("sidebar").classList.remove("open");
+ if(id==="analytics")drawAnalytics();
+}
+$("date").textContent=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+
+function render(){
+ $("totalCustomers").textContent=(1245+data.customers.length-3).toLocaleString();
+ $("totalProducts").textContent=(83+data.products.length-3).toLocaleString();
+ $("totalOrders").textContent=(381+data.orders.length-3).toLocaleString();
+ $("revenue").textContent=money(24580+data.orders.reduce((s,o)=>s+Number(o.amount),0));
+ $("recentOrders").innerHTML=data.orders.slice().reverse().slice(0,5).map(o=>`<tr><td>#${o.id}</td><td>${escapeHTML(o.customer)}</td><td>${escapeHTML(o.date)}</td><td>${money(o.amount)}</td><td>${badge(o.status)}</td></tr>`).join("");
+ renderCustomers();renderProducts();renderOrders();
+}
+function badge(s){return `<span class="badge ${s.toLowerCase()}">${escapeHTML(s)}</span>`}
+function renderCustomers(q=""){
+ $("customerTable").innerHTML=data.customers.filter(c=>(c.name+c.email+c.phone).toLowerCase().includes(q.toLowerCase())).map(c=>`<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.email)}</td><td>${escapeHTML(c.phone)}</td><td>${c.joined}</td><td><button class="action delete" onclick="deleteRecord('customer',${c.id})">Delete</button></td></tr>`).join("")||"<tr><td colspan='5'>No customers found</td></tr>";
+}
+function renderProducts(q=""){
+ $("productTable").innerHTML=data.products.filter(p=>(p.name+p.category).toLowerCase().includes(q.toLowerCase())).map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="action" onclick="editProduct(${p.id})">Edit</button><button class="action delete" onclick="deleteRecord('product',${p.id})">Delete</button></td></tr>`).join("")||"<tr><td colspan='5'>No products found</td></tr>";
+}
+function renderOrders(q=""){
+ $("orderTable").innerHTML=data.orders.filter(o=>(String(o.id)+o.customer+o.status).toLowerCase().includes(q.toLowerCase())).map(o=>`<tr><td>#${o.id}</td><td>${escapeHTML(o.customer)}</td><td>${escapeHTML(o.date)}</td><td>${money(o.amount)}</td><td>${badge(o.status)}</td><td><button class="action" onclick="nextStatus(${o.id})">Update</button><button class="action delete" onclick="deleteRecord('order',${o.id})">Delete</button></td></tr>`).join("")||"<tr><td colspan='6'>No orders found</td></tr>";
+}
+function deleteRecord(type,id){
+ if(!confirm("Are you sure you want to delete this record?"))return;
+ const key=type==="customer"?"customers":type==="product"?"products":"orders";
+ data[key]=data[key].filter(x=>x.id!==id);save();render();
+}
+function nextStatus(id){
+ const o=data.orders.find(x=>x.id===id);
+ const statuses=["Pending","Paid","Completed","Cancelled"];
+ o.status=statuses[(statuses.indexOf(o.status)+1)%statuses.length];save();render();
+}
+let editingProduct=null;
+function editProduct(id){editingProduct=id;openModal("product")}
+function openModal(type){
+ editingProduct=type==="product"&&editingProduct?editingProduct:null;
+ const existing=editingProduct?data.products.find(p=>p.id===editingProduct):null;
+ const configs={
+ customer:{title:"Add Customer",fields:[["name","Full Name","text"],["email","Email","email"],["phone","Phone","tel"]]},
+ product:{title:existing?"Edit Product":"Add Product",fields:[["name","Product Name","text"],["category","Category","text"],["price","Price","number"],["stock","Stock Quantity","number"]]},
+ order:{title:"Create Order",fields:[["customer","Customer Name","text"],["amount","Amount","number"],["status","Status","select"]]}
+ };
+ const cfg=configs[type];
+ $("modalTitle").textContent=cfg.title;
+ let fields=cfg.fields.map(([key,label,kind])=>{
+ let val=existing?existing[key]??"":kind==="select"?"Pending":"";
+ if(kind==="select")return `<label>${label}<select name="${key}"><option>Pending</option><option>Paid</option><option>Completed</option><option>Cancelled</option></select></label>`;
+ return `<label>${label}<input name="${key}" type="${kind}" value="${escapeHTML(val)}" required ${kind==="number"?'min="0"':''}></label>`;
+ }).join("");
+ $("recordForm").innerHTML=fields+`<div class="modal-actions"><button type="button" class="secondary" onclick="closeModal()">Cancel</button><button type="submit" class="primary">Save Record</button></div>`;
+ $("modal").classList.add("show");
+ $("recordForm").onsubmit=e=>{
+ e.preventDefault();const fd=new FormData(e.target);const v=Object.fromEntries(fd.entries());
+ if(type==="customer"){
+ data.customers.push({id:Date.now(),...v,joined:new Date().toISOString().slice(0,10)});
+ }else if(type==="product"){
+ const p={id:editingProduct||Date.now(),name:v.name,category:v.category,price:Number(v.price),stock:Number(v.stock)};
+ if(editingProduct)data.products=data.products.map(x=>x.id===editingProduct?p:x);else data.products.push(p);
+ }else{
+ data.orders.push({id:Math.max(2400,...data.orders.map(o=>o.id))+1,customer:v.customer,date:new Date().toISOString().slice(0,10),amount:Number(v.amount),status:v.status});
+ }
+ save();render();closeModal();
+ };
+}
+function closeModal(){$("modal").classList.remove("show");editingProduct=null}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+$("settingsForm").onsubmit=e=>{
+ e.preventDefault();
+ $("adminName").value=$("adminName").value.trim();
+ localStorage.setItem("smartbiz_settings",JSON.stringify({businessName:$("businessName").value,adminName:$("adminName").value,businessEmail:$("businessEmail").value}));
+ alert("Settings saved successfully!");
+};
+function drawAnalytics(){
+ if(typeof Chart==="undefined")return;
+ if(window.analyticsChart)window.analyticsChart.destroy();
+ window.analyticsChart=new Chart($("analyticsChart"),{type:"bar",data:{labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],datasets:[{data:[12,16,14,21,18,24,22,28,25,31,29,36],backgroundColor:"#8273f4",borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#8290a8"},grid:{display:false}},y:{ticks:{color:"#8290a8"},grid:{color:"#263249"}}}}});
+}
+function drawCharts(){
+ if(typeof Chart==="undefined")return;
+ new Chart($("revenueChart"),{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],datasets:[{data:[12,16,14,21,18,24,22,28,25,31,29,36],borderColor:"#8b7cff",backgroundColor:"rgba(139,124,255,.12)",fill:true,tension:.4,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#8290a8"},grid:{display:false}},y:{ticks:{color:"#8290a8"},grid:{color:"#263249"}}}}});
+ new Chart($("salesChart"),{type:"doughnut",data:{labels:["Website","Direct","Social"],datasets:[{data:[52,31,17],backgroundColor:["#8b7cff","#4da6e8","#43c6a0"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"75%",plugins:{legend:{display:false}}}});
+}
+render();drawCharts();
+</script>
+</body>
+</html>
